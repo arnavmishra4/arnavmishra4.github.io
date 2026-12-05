@@ -7,9 +7,10 @@ const CONFIG = {
   github: "https://github.com/arnavmishra4",
   linkedin: "#", // add your LinkedIn URL
   kaggle: "#",   // add your Kaggle profile URL
-  neurosightGithub: "https://github.com/arnavmishra4", // point at the actual NeuroSight repo
-  sonarGithub: "https://github.com/arnavmishra4",
-  sonarDemo: "#", // HF Spaces Gradio demo URL
+  neurosightGithub: "https://github.com/arnavmishra4/NeuroSight",
+  sonarGithub: "https://github.com/arnavmishra4/SONAR-2.0",
+  sonarDemo: "https://sonar-2-0.vercel.app",
+  adaptiveGithub: "https://github.com/arnavmishra4/AdaptiveLLM-",
   lungGithub: "https://github.com/arnavmishra4",
   hrpeGithub: "#",
   hrpePaper: "#", // IEEE Xplore link once available
@@ -96,13 +97,16 @@ const NEUROSIGHT_STAGES = [
 const PROJECTS = [
   {
     idx: "01",
-    tag: "Flagship System · Clinical AI",
+    tag: "Flagship · Clinical AI",
     name: "NeuroSight",
+    flagship: true, accent: "violet",
+    img: "assets/projects/neurosight.jpg",
     metric: "5 models + 1 agent",
     intro: `A five-model clinical decision-support pipeline for glioblastoma (GBM) — from raw
       MRI to a grounded clinical hypothesis — with a LangGraph agent orchestrating the whole
       thing on top. Open a model below to see how each stage actually works.`,
     links: [
+      { label: "Visit the site", href: "https://neuro-sight-gamma.vercel.app", primary: true },
       { label: "Live demo — NeuroBio", href: "https://huggingface.co/spaces/arnavmishra4/NeuroBio", live: true },
       { label: "Live demo — NeuroBio Agent", href: "https://huggingface.co/spaces/arnavmishra4/NeuroBio_Agent", live: true },
       { label: "Repo", href: "CONFIG:neurosightGithub" }
@@ -111,8 +115,10 @@ const PROJECTS = [
   },
   {
     idx: "02",
-    tag: "Geospatial ML · Production System",
+    tag: "Flagship · Geospatial ML",
     name: "SONAR 2.0",
+    flagship: true, accent: "cyan",
+    img: "assets/projects/sonar.jpg",
     metric: "4-model ensemble",
     intro: "A 4-model AI ensemble that fuses satellite imagery, LiDAR elevation, and hydrological data into a single confidence score for ranking candidate archaeological sites.",
     points: [
@@ -121,12 +127,31 @@ const PROJECTS = [
       "Docker Compose deployment with per-service health checks; processed 50+ GB of satellite and elevation data to surface 135 candidate sites, validated against 18 known reference locations"
     ],
     links: [
-      { label: "Repo", href: "CONFIG:sonarGithub" },
-      { label: "Live demo", href: "CONFIG:sonarDemo" }
+      { label: "Watch the 3D story", href: "CONFIG:sonarDemo", primary: true },
+      { label: "Explore 7 areas", href: "https://sonar-2-0.vercel.app/explore.html" },
+      { label: "Repo", href: "CONFIG:sonarGithub" }
     ]
   },
   {
     idx: "03",
+    tag: "Flagship · LLM Infrastructure",
+    name: "AdaptiveLLM",
+    flagship: true, accent: "amber",
+    img: "assets/projects/adaptivellm.jpg",
+    metric: "1.89× EAGLE-3 speedup",
+    intro: "A cost-aware LLM gateway. Each request is routed to the cheapest tier that can answer it — small and medium self-hosted vLLM models on Modal, or a large model on Groq — with a semantic cache and MCP tool calls, plus the benchmark that measures whether it actually saves money.",
+    points: [
+      "Trained tier router adds 13.4 ms per request, against 405 ms for an LLM-prompted router",
+      "EAGLE-3 speculative decoding on the medium tier: 1.89× throughput (56.5 vs 29.9 tok/s) with accuracy unchanged",
+      "200-prompt benchmark across 9 strategies with 95% intervals — it reports where routing pays off and where it doesn't"
+    ],
+    links: [
+      { label: "Watch it route (recorded replay)", href: "https://adaptivellm.vercel.app", primary: true },
+      { label: "Repo", href: "CONFIG:adaptiveGithub" }
+    ]
+  },
+  {
+    idx: "04",
     tag: "Computer Vision · Inference Deployment",
     name: "Lung Cancer Histopathology Classifier",
     metric: "99% accuracy",
@@ -141,7 +166,7 @@ const PROJECTS = [
     ]
   },
   {
-    idx: "04",
+    idx: "05",
     tag: "Generative Audio · Peer-Reviewed",
     name: "H-RPE Music Generation",
     metric: "IEEE CCIC 2025",
@@ -205,9 +230,8 @@ function resolveHref(href){
 }
 
 /* ============================================================
-   RENDER: unified PROJECTS accordion
-   Every project opens on click to reveal full model/system detail —
-   NeuroSight additionally nests its own per-model sub-accordion.
+   RENDER: PROJECTS — three flagship panels, then the rest as an accordion.
+   NeuroSight's per-model sub-accordion sits in a <details> under its panel.
    ============================================================ */
 const projectsAccEl = document.getElementById("projectsAccordion");
 
@@ -264,18 +288,53 @@ function buildSubStages(container, stages){
       requestAnimationFrame(() => recalcAncestorHeight(body));
     });
   });
-  // open the first model by default
-  container.querySelector(".sub-stage-head")?.click();
 }
 
-PROJECTS.forEach(p => {
+const linkHtml = l => `<a class="acc-link" href="${resolveHref(l.href)}" target="_blank" rel="noopener">${l.live ? '<span class="dot-live"></span>' : ''}${l.label} ↗</a>`;
+
+// Flagships: equal-weight image panels, alternating sides.
+const flagshipsEl = document.getElementById("flagships");
+PROJECTS.filter(p => p.flagship).forEach((p, i) => {
+  const el = document.createElement("article");
+  el.className = `flag reveal accent-${p.accent}` + (i % 2 ? " flip" : "");
+  const primary = p.links.find(l => l.primary);
+  const detail = p.stages
+    ? `<ol class="flag-stages">${p.stages.map(s => `<li><span>${s.idx}</span>${s.name}</li>`).join("")}</ol>`
+    : `<ul class="flag-points">${p.points.map(pt => `<li>${pt}</li>`).join("")}</ul>`;
+  el.innerHTML = `
+    <a class="flag-shot" href="${resolveHref(primary.href)}" target="_blank" rel="noopener" aria-label="${primary.label}">
+      <img src="${p.img}" alt="${p.name} screenshot" loading="lazy" width="1600" height="1000">
+    </a>
+    <div class="flag-text">
+      <p class="flag-tag"><span class="flag-idx">${p.idx}</span>${p.tag}</p>
+      <h3 class="flag-name">${p.name}</h3>
+      <span class="flag-metric">${p.metric}</span>
+      <p class="flag-intro">${p.intro}</p>
+      ${detail}
+      <div class="flag-links">
+        <a class="btn btn-primary" href="${resolveHref(primary.href)}" target="_blank" rel="noopener"><span>${primary.label}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        ${p.links.filter(l => !l.primary).map(linkHtml).join("")}
+      </div>
+    </div>
+    ${p.stages ? '<details class="flag-more"><summary>How each model works</summary><div class="sub-stages"></div></details>' : ""}
+  `;
+  flagshipsEl.appendChild(el);
+  if (p.stages){
+    const subs = el.querySelector(".sub-stages");
+    buildSubStages(subs, p.stages);
+    // open the first model when the panel is expanded (heights can't be measured while closed)
+    el.querySelector(".flag-more").addEventListener("toggle", e => {
+      if (e.target.open && !subs.querySelector(".sub-stage.open")) subs.querySelector(".sub-stage-head").click();
+    });
+  }
+});
+
+PROJECTS.filter(p => !p.flagship).forEach(p => {
   const el = document.createElement("div");
   el.className = "acc-item reveal";
 
-  const linksHtml = p.links.map(l => {
-    const href = resolveHref(l.href);
-    return `<a class="acc-link" href="${href}" target="_blank" rel="noopener">${l.live ? '<span class="dot-live"></span>' : ''}${l.label} ↗</a>`;
-  }).join("");
+  const linksHtml = p.links.map(linkHtml).join("");
 
   const pointsHtml = p.points ? `<ul class="acc-points">${p.points.map(pt => `<li>${pt}</li>`).join("")}</ul>` : "";
 
@@ -296,15 +355,10 @@ PROJECTS.forEach(p => {
         <p>${p.intro}</p>
         ${pointsHtml}
         <div class="acc-links">${linksHtml}</div>
-        ${p.stages ? '<div class="sub-stages"></div>' : ""}
       </div>
     </div>
   `;
   projectsAccEl.appendChild(el);
-
-  if (p.stages){
-    buildSubStages(el.querySelector(".sub-stages"), p.stages);
-  }
 
   const head = el.querySelector(".acc-head");
   const body = el.querySelector(".acc-body");
@@ -323,8 +377,6 @@ PROJECTS.forEach(p => {
     body.style.maxHeight = !isOpen ? body.scrollHeight + "px" : null;
   });
 });
-// open the first project (NeuroSight) by default, same behavior as before
-projectsAccEl.querySelector(".acc-head")?.click();
 
 /* ============================================================
    RENDER: RESEARCH
