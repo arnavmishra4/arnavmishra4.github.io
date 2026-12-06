@@ -13,7 +13,7 @@ const CONFIG = {
   adaptiveGithub: "https://github.com/arnavmishra4/AdaptiveLLM-",
   lungGithub: "https://github.com/arnavmishra4",
   hrpeGithub: "#",
-  hrpePaper: "#", // IEEE Xplore link once available
+  hrpePaper: "https://ieeexplore.ieee.org/document/11486126",
 };
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -197,6 +197,14 @@ const RESEARCH = [
     desc: "A hybrid pipeline — EfficientNetB0 feature extraction → PCA → 3-qubit variational quantum circuit — for Gram-stained bacterial image classification under severe data scarcity. 87% accuracy / 0.86 F1, a 47.78-point gain over a classical CNN baseline and 8.05 points over a prior hybrid model.",
     status: "review",
     statusLabel: "Under review",
+    href: null
+  },
+  {
+    venue: "Independent research · Jun 2025 – present",
+    title: "Physics-Informed Modelling of Brain-Tumour Growth (Glioblastoma MRI)",
+    desc: "Segments 3D MRI with a 3D U-Net (validation Dice 0.885 on BraTS 2024), fits a Fisher-KPP physics-informed neural network to the tumour's growth, then predicts progression.",
+    status: "progress",
+    statusLabel: "In progress",
     href: null
   }
 ];
