@@ -107,8 +107,7 @@ const PROJECTS = [
       thing on top. Open a model below to see how each stage actually works.`,
     links: [
       { label: "Visit the site", href: "https://neuro-sight-gamma.vercel.app", primary: true },
-      { label: "Live demo — NeuroBio", href: "https://huggingface.co/spaces/arnavmishra4/NeuroBio", live: true },
-      { label: "Live demo — NeuroBio Agent", href: "https://huggingface.co/spaces/arnavmishra4/NeuroBio_Agent", live: true },
+      { label: "Try the agent — NeuroBio", href: "https://neuro-sight-gamma.vercel.app/agent.html", live: true },
       { label: "Repo", href: "CONFIG:neurosightGithub" }
     ],
     stages: NEUROSIGHT_STAGES
