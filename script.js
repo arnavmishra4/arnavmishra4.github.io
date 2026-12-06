@@ -202,7 +202,6 @@ const RESEARCH = [
   {
     venue: "Independent research · Jun 2025 – present",
     title: "Physics-Informed Modelling of Brain-Tumour Growth (Glioblastoma MRI)",
-    desc: "Segments 3D MRI with a 3D U-Net (validation Dice 0.885 on BraTS 2024), fits a Fisher-KPP physics-informed neural network to the tumour's growth, then predicts progression.",
     status: "progress",
     statusLabel: "In progress",
     href: null
@@ -396,7 +395,7 @@ RESEARCH.forEach(r => {
     <div>
       <p class="research-venue">${r.venue}</p>
       <h3 class="research-title">${r.title}</h3>
-      <p class="research-desc">${r.desc}</p>
+      ${r.desc ? `<p class="research-desc">${r.desc}</p>` : ""}
     </div>
     ${
       r.href
